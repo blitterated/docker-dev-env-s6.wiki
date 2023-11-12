@@ -197,7 +197,7 @@ Here's `htop` again, but with the `--init` flag passed to `docker run`.  Note th
 
 #### pstree
 
-`pstree` is part of the `psmisc` package. It shows a view similar to `htop`'s tree view, but it makes the assumption that all processes decend from PID 1. That means that we won't see any processes in the container started by `docker exec`...
+`pstree` is part of the `psmisc` package. It shows a view similar to `htop`'s tree view, but it makes the assumption that all processes descend from PID 1. That means that we won't see any processes in the container started by `docker exec`...
 
 ```
 root@e3369ab4bc21:/# pstree
@@ -242,7 +242,7 @@ root         7     1  0 04:13 pts/0    00:00:00 /bin/sh
 
 ### examine process tree from outside a container
 
-Since I'm on a Mac, I'll need to used nsenter1 to poke around the LinuxKit instance hosting the container.
+Since I'm on a Mac, I'll need `nsenter1` to poke around inside the LinuxKit instance hosting the container.
 
 #### Take the Red Pill
 
