@@ -83,7 +83,7 @@ Check that installs went to the right places.
 ls /opt
 ```
 
-```
+```text
 gradle-7.4  jdk-17.0.2
 ```
 
@@ -94,7 +94,7 @@ Check that our installs run.
 java --version
 ```
 
-```
+```text
 openjdk version "17.0.2" 2022-01-18
 OpenJDK Runtime Environment (build 17.0.2+8-86)
 OpenJDK 64-Bit Server VM (build 17.0.2+8-86, mixed mode, sharing)
@@ -104,7 +104,7 @@ OpenJDK 64-Bit Server VM (build 17.0.2+8-86, mixed mode, sharing)
 gradle --version
 ```
 
-```
+```text
 Welcome to Gradle 7.4!
 ...
 ```
@@ -185,7 +185,7 @@ docker run -it --rm java_gradle with-contenv /bin/bash
 
 Right off the bat:
 
-```
+```text
 Welcome to Gradle 7.4!
 
 Here are the highlights of this release:
@@ -204,7 +204,7 @@ Check it out with a status switch.
 gradle --status
 ```
 
-```
+```text
    PID STATUS   INFO
     35 IDLE     7.4
 ```
@@ -215,7 +215,7 @@ Look a little closer with `ps`.
 ps x | grep gradle
 ```
 
-```
+```text
    25 ?        S      0:00 s6-supervise gradle
    35 ?        Ssl    0:02 /opt/jdk-17.0.2/bin/java -Xmx64m -Xms64m -Dorg.gradle.appname=gradle -classpath /opt/gradle-7.4/lib/gradle-launcher-7.4.jar org.gradle.launcher.GradleMain --foreground
   164 pts/0    S+     0:00 grep gradle
@@ -261,7 +261,7 @@ Details are available in `s6-overlay,-docker-exec,-and-PATH.md`.
 
 `docker exec` just jams a new process into the container by changing its cgroup and namespace, and none of the typical methods to load an environment get called (PAM, Bash, s6, etc.). This means that `/command` never gets added to `PATH` which breaks `with-contenv`, so we can't even use that to get the PATH setting we expect to be able to reach our executable.
 
-```
+```text
 root@061ffe08fe7b:/project# gradle --status
 bash: gradle: command not found
 root@061ffe08fe7b:/project# with-contenv gradle --status
@@ -296,7 +296,7 @@ gradle --status
 
 Here's the output.
 
-```
+```text
    PID STATUS   INFO
     33 IDLE     7.4
 ```
@@ -340,7 +340,7 @@ docker exec jgdemo gradle --status
 
 Which looks good.
 
-```
+```text
    PID STATUS   INFO
     33 IDLE     7.4
 ```
@@ -357,13 +357,13 @@ docker exec -it jgdemo /bin/bash
 
 Follow along with the tutorial's [Init Task](https://docs.gradle.org/current/samples/sample_building_java_applications.html#run_the_init_task) step. It may be slightly different. My particular session is shown below.
 
-```
+```text
 root@d255eaaf8d01:/project# gradle init
 ```
 
 ### Annnnnnddd... there's another weird behavior.
 
-```
+```text
 Starting a Gradle Daemon, 1 incompatible Daemon could not be reused, use --status for details
 ```
 
@@ -373,7 +373,7 @@ Using `gradle -status` doesn't help much other than showing that there are two G
 gradle --status
 ```
 
-```
+```text
    PID STATUS   INFO
     33 IDLE     7.4
    230 BUSY     7.4
@@ -385,7 +385,7 @@ Using `ps` tells an interesting story though.
 ps auxf
 ```
 
-```
+```text
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 root       187  0.0  0.0   4116  3420 pts/0    Ss   18:28   0:00 /bin/bash
 root       385  0.0  0.0   5900  2832 pts/0    R+   18:34   0:00  \_ ps auxf
@@ -406,7 +406,7 @@ I went back and experimented with the first `java_gradle` image we created, sinc
 
 1. Starting a daemon.
 
-  ```
+```text
 root@188b4a15a621:/project# gradle --daemon
 Starting a Gradle Daemon (subsequent builds will be faster)
 
@@ -434,7 +434,7 @@ BUILD SUCCESSFUL in 5s
 
 1. Checking the processes. Note the daemon is PID 133.
 
-  ```
+```text
 root@188b4a15a621:/project# ps auxf
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 root        55  0.0  0.0   4116  3496 pts/0    Ss   18:56   0:00 /bin/bash
@@ -450,7 +450,7 @@ root       133 19.6  3.1 3329944 252920 ?      Ssl  18:57   0:10 /opt/jdk-17.0.2
 
 1. Gradle init ran fine. No notice about creating a new daemon.
 
-  ```
+```text
 root@188b4a15a621:/project# gradle init
 ...
 ...
@@ -461,7 +461,7 @@ BUILD SUCCESSFUL in 31s
 
 1. Double checking the processes.
 
-  ```
+```text
 root@188b4a15a621:/project# ps auxf
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 root        55  0.0  0.0   4116  3500 pts/0    Ss   18:56   0:00 /bin/bash
@@ -477,7 +477,7 @@ root       133 11.3  4.1 3342384 335812 ?      Ssl  18:57   0:16 /opt/jdk-17.0.2
 
 1. Check the gradle status, and there's still only one daemon process.
 
-  ```
+```text
 root@188b4a15a621:/project# gradle --status
    PID STATUS   INFO
    133 IDLE     7.4
@@ -493,7 +493,7 @@ As seen in some of the runs above, the JVM arguments to `gradle --foreground` ar
 
 As an experiment, I killed all the running Gradle daemons, started `gradle --foreground` in the background (heh heh), and then ran a build with the `--info` flag. My results matched what was stated in the Stack Overflow post.
 
-```
+```text
 root@188b4a15a621:/project# gradle --stop
 Stopping Daemon(s)
 1 Daemon stopped
@@ -519,7 +519,7 @@ The post goes on to state that the `WANTED` options could be initialized in `GRA
 
 First make sure no daemons are running.
 
-```
+```text
 root@188b4a15a621:/project# gradle --stop
 
 > Connecting to Daemon
@@ -550,7 +550,7 @@ Start a foreground daemon in the background. I love it.
 gradle --foreground &
 ```
 
-```
+```text
 [1] 1078
 Daemon server started.
 ```
@@ -569,14 +569,14 @@ GRADLE_OPTS="--add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/j
 
 The `daemonOpts` still don't match enough. They're so close, and only off by one char each because of parsing by `gradle`.
 
-```
+```text
 Wanted: DefaultDaemonContext[uid=null                                ,javaHome=/opt/jdk-17.0.2,daemonRegistryDir=/root/.gradle/daemon,pid=1580,idleTimeout=null    ,priority=NORMAL,daemonOpts=--add-opens,java.base/java.util=ALL-UNNAMED,--add-opens,java.base/java.lang=ALL-UNNAMED,--add-opens,java.base/java.lang.invoke=ALL-UNNAMED,--add-opens,java.base/java.util=ALL-UNNAMED,--add-opens,java.prefs/java.util.prefs=ALL-UNNAMED,--add-opens,java.prefs/java.util.prefs=ALL-UNNAMED,--add-opens,java.base/java.nio.charset=ALL-UNNAMED,--add-opens,java.base/java.net=ALL-UNNAMED,--add-opens,java.base/java.util.concurrent.atomic=ALL-UNNAMED,-XX:MaxMetaspaceSize=256m,-XX:+HeapDumpOnOutOfMemoryError,-Xms256m,-Xmx512m,-Dfile.encoding=US-ASCII,-Duser.country=US,-Duser.language=en,-Duser.variant]
 Actual: DefaultDaemonContext[uid=445c5561-3851-4d4e-a151-389b3908344f,javaHome=/opt/jdk-17.0.2,daemonRegistryDir=/root/.gradle/daemon,pid=1514,idleTimeout=10800000,priority=NORMAL,daemonOpts=--add-opens=java.base/java.util=ALL-UNNAMED,--add-opens=java.base/java.lang=ALL-UNNAMED,--add-opens=java.base/java.lang.invoke=ALL-UNNAMED,--add-opens=java.base/java.util=ALL-UNNAMED,--add-opens=java.prefs/java.util.prefs=ALL-UNNAMED,--add-opens=java.prefs/java.util.prefs=ALL-UNNAMED,--add-opens=java.base/java.nio.charset=ALL-UNNAMED,--add-opens=java.base/java.net=ALL-UNNAMED,--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED,-XX:MaxMetaspaceSize=256m,-XX:+HeapDumpOnOutOfMemoryError,-Xms256m,-Xmx512m,-Dfile.encoding=US-ASCII,-Duser.country=US,-Duser.language=en,-Duser.variant]
 ```
 
 Look closely at the first daemon option for Wanted and Actual.
 
-```
+```text
 --add-opens,java.base/java.util=ALL-UNNAMED,
 --add-opens=java.base/java.util=ALL-UNNAMED,
 ```
@@ -593,7 +593,7 @@ One of the cleaner options I found to get a PID is `pgrep` it's in the `procps` 
 apt install procps
 ```
 
-```
+```text
 Reading package lists... Done
 Building dependency tree
 Reading state information... Done
@@ -613,7 +613,7 @@ Once it's up and running us `pgrep` to find the process id. The `-f` flag allows
 pgrep -f GradleDaemon
 ```
 
-```
+```text
 697
 ```
 
@@ -631,7 +631,7 @@ Check the status to be sure we have a clean slate.
 gradle --status
 ```
 
-```
+```text
 ...
 No Gradle daemons are running.
 ...
@@ -643,7 +643,7 @@ Now start a daemon.
 gradle --daemon
 ```
 
-```
+```text
 Starting a Gradle Daemon (subsequent builds will be faster)
 ...
 
@@ -657,7 +657,7 @@ Let's check the status again quickly before the timeout fires.
 gradle --status
 ```
 
-```
+```text
    PID STATUS   INFO
    136 IDLE     7.4
 ```
@@ -668,7 +668,7 @@ And then check again after 20 seconds or more has passed.
 gradle --status
 ```
 
-```
+```text
 No Gradle daemons are running.
 ```
 
@@ -705,7 +705,7 @@ Now run it.
 ./dstart.sh
 ```
 
-```
+```text
 Starting daemon
 
 Starting a Gradle Daemon, 2 stopped Daemons could not be reused, use --status for details
@@ -821,7 +821,7 @@ gradle build
 
 It blows up with a failed dependency download for a Kotlin plugin.
 
-```
+```text
 * What went wrong:
 Error resolving plugin [id: 'com.gradle.enterprise', version: '3.9']
 > A problem occurred configuring project ':build-logic-settings:build-logic-settings-plugin'.
@@ -855,7 +855,7 @@ docker exec -it jgdemo /bin/bash
 
 Follow along with the tutorial's [Init Task](https://docs.gradle.org/current/samples/sample_building_java_applications.html#run_the_init_task) step. It may be slightly different. My particular session is shown below.
 
-```
+```text
 root@d255eaaf8d01:/project# gradle init
 
 Select type of project to generate:
@@ -906,7 +906,7 @@ BUILD SUCCESSFUL in 1m 57s
 
 Run `tree` in the container.
 
-```
+```text
 root@d255eaaf8d01:/project# tree
 .
 |-- app
@@ -935,7 +935,7 @@ root@d255eaaf8d01:/project# tree
 
 Now exit out of the container and run `tree` on the host.
 
-```
+```text
 λ ~/src/dde_gradle: tree
 .
 ├── app
@@ -976,7 +976,7 @@ Run the project. It may need to download dependencies.
 ./gradle run
 ```
 
-```
+```text
 Downloading https://services.gradle.org/distributions/gradle-7.4-bin.zip
 ...........10%...........20%...........30%...........40%...........50%...........60%...........70%...........80%...........90%...........100%
 
